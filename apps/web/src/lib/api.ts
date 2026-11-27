@@ -8,16 +8,15 @@ import type {
   VehicleIntake,
 } from '@vehicles/shared'
 
-const TOKEN_KEY = 'vehicles_app_token'
 const OCR_TIMEOUT_MS = 100_000
 const INTAKE_PREVIEW_TIMEOUT_MS = 300_000
 
-export function getToken(): string {
-  return localStorage.getItem(TOKEN_KEY) || ''
-}
+const AUTH_LOGOUT_URL =
+  import.meta.env.VITE_AUTH_LOGOUT_URL ??
+  'https://auth.grantlonie.com/logout?rd=https://vehicles.grantlonie.com/'
 
-export function setToken(token: string) {
-  localStorage.setItem(TOKEN_KEY, token)
+export function authLogoutUrl(): string {
+  return AUTH_LOGOUT_URL
 }
 
 export class ApiError extends Error {
@@ -41,13 +40,11 @@ export function isDuplicateLogError(
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
-  const token = getToken()
-  if (token) headers.set('Authorization', `Bearer ${token}`)
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(path, { ...init, headers })
+  const response = await fetch(path, { ...init, credentials: 'include', headers })
   if (!response.ok) {
     let message = response.statusText
     let body: unknown = null
@@ -69,11 +66,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return undefined as T
 }
 
+/** Same-origin asset URL; Authelia session cookie is sent automatically. */
 export function authedUrl(path: string): string {
-  const token = getToken()
-  if (!token) return path
-  const sep = path.includes('?') ? '&' : '?'
-  return `${path}${sep}token=${encodeURIComponent(token)}`
+  return path
 }
 
 export async function ocrReceipt(
@@ -203,7 +198,7 @@ export async function uploadBillOfSaleFiles(
 }
 
 export async function downloadExport(vehicleId: string) {
-  const response = await fetch(authedUrl(`/api/vehicles/${vehicleId}/export`))
+  const response = await fetch(`/api/vehicles/${vehicleId}/export`, { credentials: 'include' })
   if (!response.ok) throw new Error('Export failed')
   const blob = await response.blob()
   const url = URL.createObjectURL(blob)

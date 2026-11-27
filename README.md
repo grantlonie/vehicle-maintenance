@@ -12,7 +12,7 @@ Hostname: `vehicles.grantlonie.com`
 | API      | Hono on Bun, Drizzle, SQLite in `DATA_ROOT`                |
 | Shared   | Zod schemas, due engine, unit helpers (`@vehicles/shared`) |
 | Web      | React 19, Vite, Tailwind, TanStack Query                   |
-| Auth     | `APP_TOKEN` bearer / query token                           |
+| Auth     | Authelia via Caddy (`Remote-User`); `DEV_BYPASS_AUTH` locally |
 | Deploy   | Docker Compose → `personal-infra-shared`, Caddy            |
 
 ## Layout
@@ -29,7 +29,7 @@ deploy/personal-infra/
 
 ```bash
 cp .env.example .env
-# set APP_TOKEN
+# DEV_BYPASS_AUTH=true for local work without Authelia
 bun install
 bun test
 bun run dev
@@ -38,13 +38,13 @@ bun run dev
 - API: http://127.0.0.1:3002
 - Web (Vite proxy): http://127.0.0.1:5174
 
-Unlock the UI with the same `APP_TOKEN`.
+Production login is Authelia (personal-infra Caddy). Locally, `DEV_BYPASS_AUTH=true` skips `Remote-User`.
 
 ## Production (personal-infra)
 
 1. DNS `A` record for `vehicles.grantlonie.com`
-2. Add Caddy block from [deploy/personal-infra/Caddyfile.example](deploy/personal-infra/Caddyfile.example)
-3. Clone to `/srv/apps/vehicles`, create `data/`, copy `.env` with `APP_TOKEN`
+2. Add Caddy block with `import authelia` (see personal-infra `caddy/Caddyfile.example`)
+3. Clone to `/srv/apps/vehicles`, create `data/`, copy `.env` with `DEV_BYPASS_AUTH=false`
 4. `docker compose up -d --build`
 5. Optional: GitHub Actions secrets + [.github/workflows/deploy.yml](.github/workflows/deploy.yml)
 
@@ -67,10 +67,10 @@ NOTIFY_HOUR_UTC=14               # default 14 ≈ 8am Mountain
 
 If `SMTP_USER` / `SMTP_PASS` are unset, notifications stay disabled. At most one digest per week is sent (state in `DATA_ROOT/notify-state.json`). Quiet weeks send nothing.
 
-Force a run (same `APP_TOKEN` auth):
+Force a run (local with `DEV_BYPASS_AUTH=true`):
 
 ```bash
-curl -X POST -H "Authorization: Bearer $APP_TOKEN" http://127.0.0.1:3002/api/notify/run
+curl -X POST http://127.0.0.1:3002/api/notify/run
 ```
 
 ## Features
@@ -91,4 +91,4 @@ To re-seed from the Google Sheets export mapping used for the first vehicle:
 bun scripts/importSpreadsheet.ts
 ```
 
-Requires the API on `:3002` and `APP_TOKEN` matching `.env`. Archives existing active vehicles first.
+Requires the API on `:3002` with `DEV_BYPASS_AUTH=true`. Archives existing active vehicles first.

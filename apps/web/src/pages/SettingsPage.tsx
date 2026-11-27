@@ -3,7 +3,7 @@ import type { DisplayUnit } from '@vehicles/shared'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { ThemeToggle } from '../components/ThemeToggle'
-import { api, setToken } from '../lib/api'
+import { api, authLogoutUrl } from '../lib/api'
 import { useDisplayUnit } from '../lib/settings'
 
 export function SettingsPage() {
@@ -29,7 +29,7 @@ export function SettingsPage() {
         </Link>
         <h2 className="mt-1 text-2xl font-semibold">Settings</h2>
         <p className="text-sm text-ink-muted">
-          Distance unit and appearance. App token is env-only.
+          Distance unit and appearance. Sign-in is Authelia.
         </p>
       </div>
 
@@ -50,8 +50,7 @@ export function SettingsPage() {
       <Button
         color="error"
         onClick={() => {
-          setToken('')
-          window.location.href = '/'
+          window.location.href = authLogoutUrl()
         }}
         variant="outlined"
       >

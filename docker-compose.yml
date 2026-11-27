@@ -4,9 +4,9 @@ services:
     container_name: vehicles
     restart: unless-stopped
     environment:
-      APP_TOKEN: ${APP_TOKEN}
       DATA_ROOT: /data
       DEFAULT_DISPLAY_UNIT: ${DEFAULT_DISPLAY_UNIT:-km}
+      DEV_BYPASS_AUTH: ${DEV_BYPASS_AUTH:-false}
       FIREWORKS_API_KEY: ${FIREWORKS_API_KEY:-}
       FRONTEND_DIST: /app/apps/web/dist
       NOTIFY_HOUR_UTC: ${NOTIFY_HOUR_UTC:-14}

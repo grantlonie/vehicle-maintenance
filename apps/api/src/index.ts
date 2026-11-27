@@ -33,7 +33,7 @@ import { serveStatic } from 'hono/bun'
 import { existsSync } from 'fs'
 import { unlink } from 'fs/promises'
 import path from 'path'
-import { requireToken } from './auth'
+import { requireRemoteUser } from './auth'
 import { dataRoot, db, migrate } from './db/client'
 import {
   attachments,
@@ -90,7 +90,7 @@ app.get('/api/health', c => c.json({ ok: true }))
 
 app.use('/api/*', async (c, next) => {
   if (c.req.path === '/api/health') return next()
-  return requireToken(c, next)
+  return requireRemoteUser(c, next)
 })
 
 app.get('/api/settings', async c => {

@@ -27,7 +27,7 @@ import { ScheduleListItem } from '../components/ScheduleListItem'
 import { SchedulePreviewDialog } from '../components/SchedulePreviewDialog'
 import { SellVehicleDialog } from '../components/SellVehicleDialog'
 import { Switch } from '../components/Switch'
-import { api, authedUrl, downloadExport, getToken, uploadLogAttachments } from '../lib/api'
+import { api, authedUrl, downloadExport, uploadLogAttachments } from '../lib/api'
 import {
   distanceLabel,
   formatDate,
@@ -218,7 +218,7 @@ export function VehiclePage() {
     form.append('file', file)
     await fetch(`/api/vehicles/${id}/image`, {
       body: form,
-      headers: { Authorization: `Bearer ${getToken()}` },
+      credentials: 'include',
       method: 'POST',
     })
     await queryClient.invalidateQueries({ queryKey: ['vehicle', id] })

@@ -1,11 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { ScrollToTop } from './components/ScrollToTop'
-import { getToken } from './lib/api'
 import { useSettingsQuery } from './lib/settings'
 import { HomePage } from './pages/HomePage'
 import { LogPage } from './pages/LogPage'
-import { LoginPage } from './pages/LoginPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { SoldPage } from './pages/SoldPage'
 import { VehicleHistoryPage } from './pages/VehicleHistoryPage'
@@ -13,12 +11,6 @@ import { VehiclePage } from './pages/VehiclePage'
 import { VehicleSchedulesPage } from './pages/VehicleSchedulesPage'
 
 export function App() {
-  const authed = Boolean(getToken())
-
-  if (!authed) {
-    return <LoginPage />
-  }
-
   return <AuthedApp />
 }
 

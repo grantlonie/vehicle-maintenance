@@ -1,19 +1,19 @@
 import type { Context, Next } from 'hono'
 
-export async function requireToken(c: Context, next: Next) {
-  const expected = process.env.APP_TOKEN
-  if (!expected) {
-    return c.json({ error: 'APP_TOKEN is not configured' }, 500)
+/** Require Authelia identity from Caddy (Remote-User), or local DEV_BYPASS_AUTH. */
+export async function requireRemoteUser(c: Context, next: Next) {
+  const remoteUser = c.req.header('remote-user')?.trim()
+  if (remoteUser) {
+    c.set('remoteUser', remoteUser)
+    await next()
+    return
   }
 
-  const header = c.req.header('authorization')
-  const queryToken = c.req.query('token')
-  const bearer = header?.startsWith('Bearer ') ? header.slice(7) : null
-  const token = bearer || c.req.header('x-app-token') || queryToken
-
-  if (token !== expected) {
-    return c.json({ error: 'Unauthorized' }, 401)
+  if (process.env.DEV_BYPASS_AUTH === 'true') {
+    c.set('remoteUser', 'dev')
+    await next()
+    return
   }
 
-  await next()
+  return c.json({ error: 'Authentication required' }, 401)
 }

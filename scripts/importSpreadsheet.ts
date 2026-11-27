@@ -5,11 +5,11 @@
 import type { Season } from '@vehicles/shared'
 
 const BASE = process.env.API_BASE || 'http://127.0.0.1:3002'
-const TOKEN = process.env.APP_TOKEN || 'this-long-token-is-required'
+// Local API with DEV_BYPASS_AUTH=true accepts requests without Remote-User.
+// Against a gated host, pass a session cookie or hit the API with DEV_BYPASS_AUTH.
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
-  headers.set('Authorization', `Bearer ${TOKEN}`)
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
