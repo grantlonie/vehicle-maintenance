@@ -39,8 +39,16 @@ export default defineConfig({
       },
       registerType: 'autoUpdate',
       workbox: {
-        navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api/],
+        // Do not precache or fall back to index.html — that would serve the app
+        // shell without hitting Caddy/Authelia for unauthenticated users.
+        globPatterns: ['**/*.{js,css,ico,png,svg,woff2,webp}'],
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            handler: 'NetworkOnly',
+            urlPattern: ({ request }) => request.mode === 'navigate',
+          },
+        ],
       },
     }),
   ],
